@@ -9,7 +9,6 @@ APKS=${APKS:-apks}
 LOGS=$(mktemp -d)
 HERE=$(dirname "$0")
 USE_MAP=${USE_MAP:-false}
-KEEP_FILES=${KEEP_FILES:-false}
 SCREEN=${SCREEN:-1024x600}
 OUT=out
 RESULT=$OUT/result.md
@@ -37,8 +36,6 @@ test_build() {
   shift
   echo "== $name"
   adb uninstall $PKG > /dev/null 2>&1
-  # Waze leaves its files here, and the next build would pick them up.
-  [ "$KEEP_FILES" = true ] || adb shell rm -rf /sdcard/waze "/sdcard/Android/data/$PKG"
   if ! adb install-multiple -g "$@" > "$OUT/$name-install.txt" 2>&1; then
     cat "$OUT/$name-install.txt"
     echo "| $name | install failed | - | - | - | - | - |" >> "$RESULT"
@@ -85,7 +82,7 @@ test_build() {
 
 adb wait-for-device
 adb shell wm density 160
-# The emulator treats its screen as a portrait one, so turn it to landscape.
+# The emulator treats its screen as a portrait one, so turn it to landscape. Waze turns its welcome screen back.
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 adb shell settings put secure location_providers_allowed +gps
