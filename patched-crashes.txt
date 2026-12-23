@@ -1,0 +1,16 @@
+12-23 20:24:40.953  7540  7540 W WAZE DEBUG: ON RESUME. Task id: 7
+12-23 20:25:39.632  7862  7862 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 20:25:39.784  7862  7862 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 20:25:40.855  7862  7862 D AndroidRuntime: Shutting down VM
+12-23 20:25:45.968  7883  7883 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 20:25:46.009  7883  7883 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 20:25:47.053  7883  7883 D AndroidRuntime: Shutting down VM
+12-23 20:25:52.159  7900  7900 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 20:25:52.199  7900  7900 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 20:25:53.235  7900  7900 D AndroidRuntime: Shutting down VM
+12-23 20:25:58.341  7919  7919 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 20:25:58.380  7919  7919 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 20:25:59.418  7919  7919 D AndroidRuntime: Shutting down VM
+12-23 20:29:14.743  8005  8005 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 20:29:14.782  8005  8005 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 20:29:14.793  8005  8005 D AndroidRuntime: Shutting down VM
