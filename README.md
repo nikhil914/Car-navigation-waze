@@ -1,0 +1,37 @@
+# Waze 5.9.5.3 patches
+
+Morphe patches for Waze 5.9.5.3, which still runs on Android 8 and 9. Other versions are not supported.
+
+| Patch | On by default | Options |
+|---|---|---|
+| Remove ads | Yes | None |
+| Alert distances | Yes, "Earlier" | Level, metres per alert type, camera sound below the limit |
+| Cameras and police | Yes | Police, other camera types, average speed zones |
+| Speedometer and speed limit | Yes, 1.3 times | Size, limit always shown, limit drops, sign shape |
+| Bigger alert pins | Yes, 1.5 times | 1.25, 1.5 or 2 times |
+| Lane guidance | Yes | None |
+| Shorter voice directions | Yes | None |
+| Toll prices | Yes | None |
+| Lighter Waze | Yes | AI features, statistics, background starts, other drivers, map frame rate |
+| Hide map buttons | Yes: music, Assistant, partner app | Also compass, zoom, street name, report, menu |
+| Night colours | Yes, black | Background, accent colour |
+| Night map colours | No | Black, or black with bright roads |
+| Background time | No | Minutes |
+| Name and icon | No | Name, icon background, own picture |
+
+Lane guidance, tolls, average speed zones and cameras only show where Waze has the data.
+
+## Use
+
+1. Get the Waze 5.9.5.3 bundle (`.apkm`).
+2. Add the `.mpp` file as a local source in Morphe Manager 2.11.0 or newer, or use Morphe Desktop:
+
+   `java -jar morphe-desktop.jar patch -p patches-0.2.0.mpp --striplibs=armeabi-v7a waze.apkm`
+
+3. Uninstall the original Waze, then install the patched one. The signature is different, so it cannot update over it.
+
+## Build
+
+`./gradlew buildAndroid` with JDK 21. Set `GITHUB_ACTOR` and `GITHUB_TOKEN` (needs `read:packages`).
+
+Licensed under GPLv3. Not affiliated with Waze. See [CREDITS.md](CREDITS.md).
