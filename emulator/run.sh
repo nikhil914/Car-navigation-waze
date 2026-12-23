@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Runs the original and the patched Waze one after the other and compares them.
+# Expects original*.apk and one patched*.apk in $APKS. Only crash lines of the log are kept in out/.
+set -uo pipefail
+
+PKG=com.waze
+ACTIVITY=$PKG/.FreeMapAppActivity
+APKS=${APKS:-apks}
+LOGS=$(mktemp -d)
+HERE=$(dirname "$0")
+USE_MAP=${USE_MAP:-false}
+SCREEN=${SCREEN:-1024x600}
+OUT=out
+RESULT=$OUT/result.md
+FAILED=0
+
+mkdir -p "$OUT"
+
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
+
+alive() { [ -n "$(adb shell pidof $PKG | tr -d '\r')" ]; }
+
+memory_mb() {
+  adb shell dumpsys meminfo $PKG | tr -d '\r' | tee "$OUT/$1-meminfo.txt" |
+    awk '/TOTAL PSS:/ {print int($3 / 1024); f = 1; exit} /^ *TOTAL +[0-9]/ {t = $2} END {if (!f && t) print int(t / 1024)}' |
+    head -1
+}
+
+# Counts Java and native crashes of Waze, and "not responding" events.
+crashes() {
+  grep -cE "Process: $PKG|ANR in $PKG|Fatal signal .*\(($PKG|com\.waze)" "$1" || true
+}
+
+test_build() {
+  local name=$1 start_mem map_mem=- drive_mem=- back_mem state=running count
+  shift
+  echo "== $name"
+  adb uninstall $PKG > /dev/null 2>&1
+  if ! adb install-multiple -g "$@" > "$OUT/$name-install.txt" 2>&1; then
+    cat "$OUT/$name-install.txt"
+    echo "| $name | install failed | - | - | - | - | - |" >> "$RESULT"
+    return 1
+  fi
+  adb logcat -c
+  adb logcat > "$LOGS/$name.txt" &
+  local log_pid=$!
+
+  adb shell am start -W -n $ACTIVITY | tee "$OUT/$name-start.txt"
+  sleep 60
+  shot "$name-1-start"
+  start_mem=$(memory_mb "$name-start")
+
+  if [ "$USE_MAP" = true ] && alive; then
+    python3 "$HERE/sign_in_as_guest.py" "$OUT/$name-screens.txt"
+    sleep 45
+    shot "$name-2-map"
+    map_mem=$(memory_mb "$name-map")
+    if [ -s "$OUT/route.txt" ]; then
+      python3 "$HERE/drive.py" "$OUT/route.txt" 150 &
+      local drive_pid=$!
+      for i in 1 2 3 4 5; do
+        sleep 28
+        shot "$name-3-drive-$i"
+      done
+      drive_mem=$(memory_mb "$name-drive")
+      wait $drive_pid
+    fi
+  fi
+
+  adb shell input keyevent KEYCODE_HOME
+  sleep 30
+  back_mem=$(memory_mb "$name-background")
+  alive || state=stopped
+  kill $log_pid 2> /dev/null
+  wait $log_pid 2> /dev/null
+
+  grep -E " (AndroidRuntime|DEBUG|libc) *:| ANR in |tombstoned" "$LOGS/$name.txt" > "$OUT/$name-crashes.txt"
+  count=$(crashes "$LOGS/$name.txt")
+  echo "| $name | $state | $count | ${start_mem:--} | $map_mem | $drive_mem | ${back_mem:--} |" >> "$RESULT"
+  [ "$count" -eq 0 ] && [ "$state" = running ]
+}
+
+adb wait-for-device
+adb shell wm size "$SCREEN"
+adb shell wm density 160
+adb shell settings put secure location_providers_allowed +gps
+adb shell settings put system screen_off_timeout 1800000
+adb emu geo fix 55.2708 25.1972 > /dev/null
+
+[ "$USE_MAP" = true ] && python3 "$HERE/make_route.py" "$OUT/route.txt"
+
+{
+  echo "### Waze on Android $(adb shell getprop ro.build.version.release | tr -d '\r')"
+  echo
+  echo "Processor types: $(adb shell getprop ro.product.cpu.abilist | tr -d '\r'). Screen: $SCREEN."
+  echo
+  echo "| Build | State | Crashes | Start MB | Map MB | Drive MB | Background MB |"
+  echo "|---|---|---|---|---|---|---|"
+} > "$RESULT"
+
+shopt -s nullglob
+original=("$APKS"/original*.apk)
+patched=("$APKS"/patched*.apk)
+if [ ${#patched[@]} -ne 1 ]; then
+  echo "Expected one patched*.apk, found ${#patched[@]}"
+  exit 1
+fi
+
+[ ${#original[@]} -gt 0 ] && { test_build original "${original[@]}" || echo "The original build failed too"; }
+test_build patched "${patched[@]}" || FAILED=1
+
+cat "$RESULT"
+exit $FAILED

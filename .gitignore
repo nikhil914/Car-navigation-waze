@@ -6,3 +6,5 @@ local.properties
 *.apkm
 *.keystore
 *.jks
+/out/
+__pycache__/

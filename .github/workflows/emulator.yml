@@ -1,0 +1,107 @@
+name: Emulator test
+
+on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: "Android version (28 = Android 9, 30 = Android 11)"
+        type: choice
+        options: ["28", "30"]
+        default: "28"
+      use_map:
+        description: "Accept Waze's terms as a guest and drive a simulated route"
+        type: boolean
+        default: false
+      screen:
+        description: "Screen size"
+        default: "1024x600"
+
+permissions:
+  contents: write # only a token with write access can read a draft release
+  packages: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Get Waze from the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WAZE_SHA256: 4fdaaee2216e8f9a741c277c7aeedefd7669ba3db29f088c0fe76139302d72e9
+        run: |
+          mkdir -p "$RUNNER_TEMP/waze"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '[.[] | select(.draft) | .assets[] | select(.name | test("[.](apkm|zip)$"))][0].id // empty')
+          if [ -z "$id" ]; then
+            echo "::error::No .apkm file in a draft release"
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/assets/$id" -H "Accept: application/octet-stream" > "$RUNNER_TEMP/waze/waze.apkm"
+          echo "$WAZE_SHA256  $RUNNER_TEMP/waze/waze.apkm" | sha256sum -c -
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build the patches
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./gradlew buildAndroid --build-cache
+
+      - name: Patch Waze
+        env:
+          MORPHE: "2.8.0"
+          MORPHE_SHA256: 75553a93e8fe8e12032a0e0ce1129191a8acd6e8198362e43dc2611214e5ead0
+        run: |
+          cd "$RUNNER_TEMP/waze"
+          curl -fsSL -o morphe.jar "https://github.com/MorpheApp/morphe-desktop/releases/download/v$MORPHE/morphe-desktop-$MORPHE-all.jar"
+          echo "$MORPHE_SHA256  morphe.jar" | sha256sum -c -
+          bundle=$(ls "$GITHUB_WORKSPACE"/patches/build/libs/patches-*.mpp)
+          java -jar morphe.jar patch -p "$bundle" --striplibs=armeabi-v7a -t tmp -o patched.apk waze.apkm
+          unzip -q waze.apkm base.apk split_config.armeabi_v7a.apk
+          mkdir apks
+          mv base.apk apks/original-base.apk
+          mv split_config.armeabi_v7a.apk apks/original-armv7.apk
+          mv patched.apk apks/
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          APKS: ${{ runner.temp }}/waze/apks
+          USE_MAP: ${{ inputs.use_map }}
+          SCREEN: ${{ inputs.screen }}
+        with:
+          api-level: ${{ inputs.api }}
+          target: google_apis
+          arch: x86
+          ram-size: 2048M
+          disk-size: 4096M
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash emulator/run.sh
+
+      - name: Summary
+        if: always()
+        run: '[ ! -f out/result.md ] || cat out/result.md >> "$GITHUB_STEP_SUMMARY"'
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: emulator-test-android-${{ inputs.api }}
+          path: out
+          retention-days: 7
