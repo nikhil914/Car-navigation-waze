@@ -21,7 +21,12 @@ shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 
 alive() { [ -n "$(adb shell pidof $PKG | tr -d '\r')" ]; }
 
-in_front() { adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "$PKG/"; }
+in_front() { [[ $(adb shell dumpsys activity activities) =~ mResumedActivity:[^$'\n']*$PKG/ ]]; }
+
+# Processor time that Waze has used since it started.
+cpu_seconds() {
+  adb shell "cat /proc/\$(pidof $PKG)/stat" | sed 's/.*) //' | awk '{print int(($12 + $13) / 100)}'
+}
 
 rotate() { adb shell settings put system user_rotation "$1"; }
 
@@ -37,13 +42,13 @@ crashes() {
 }
 
 test_build() {
-  local name=$1 start_mem map_mem=- drive_mem=- back_mem state=running count
+  local name=$1 start_mem map_mem=- drive_mem=- drive_cpu=- cpu back_mem state=running count
   shift
   echo "== $name"
   adb uninstall $PKG > /dev/null 2>&1
   if ! adb install-multiple -g "$@" > "$OUT/$name-install.txt" 2>&1; then
     cat "$OUT/$name-install.txt"
-    echo "| $name | install failed | - | - | - | - | - |" >> "$RESULT"
+    echo "| $name | install failed | - | - | - | - | - | - |" >> "$RESULT"
     return 1
   fi
   adb logcat -c
@@ -59,26 +64,24 @@ test_build() {
 
   if [ "$USE_MAP" = true ] && alive; then
     python3 "$HERE/sign_in_as_guest.py" "$OUT/$name-screens.txt"
+    sleep 20
+    adb shell am force-stop $PKG
     rotate 1
+    adb shell am start -W -n $ACTIVITY
     sleep 45
-    if ! in_front; then
-      echo "Waze left the screen after signing in" | tee -a "$RESULT.notes"
-      shot "$name-2-left"
-      adb shell am start -W -n $ACTIVITY
-      sleep 30
-    fi
+    in_front || echo "Waze is not in front after signing in" >> "$RESULT.notes"
     shot "$name-2-map"
     map_mem=$(memory_mb "$name-map")
-    if [ -s "$OUT/route.txt" ]; then
-      python3 "$HERE/drive.py" "$OUT/route.txt" 150 &
-      local drive_pid=$!
-      for i in 1 2 3 4 5; do
-        sleep 28
-        shot "$name-3-drive-$i"
-      done
-      drive_mem=$(memory_mb "$name-drive")
-      wait $drive_pid
-    fi
+    cpu=$(cpu_seconds)
+    python3 "$HERE/drive.py" "$HERE/route.txt" 150 &
+    local drive_pid=$!
+    for i in 1 2 3 4 5; do
+      sleep 28
+      shot "$name-3-drive-$i"
+    done
+    drive_mem=$(memory_mb "$name-drive")
+    wait $drive_pid
+    drive_cpu=$(($(cpu_seconds) - cpu))
   fi
 
   adb shell input keyevent KEYCODE_HOME
@@ -90,7 +93,7 @@ test_build() {
 
   grep -E " (E AndroidRuntime|F DEBUG|F libc) *:| ANR in |tombstoned|lowmemorykiller|ActivityManager: .*$PKG" "$LOGS/$name.txt" > "$OUT/$name-crashes.txt"
   count=$(crashes "$LOGS/$name.txt")
-  echo "| $name | $state | $count | ${start_mem:--} | $map_mem | $drive_mem | ${back_mem:--} |" >> "$RESULT"
+  echo "| $name | $state | $count | ${start_mem:--} | $map_mem | $drive_mem | $drive_cpu | ${back_mem:--} |" >> "$RESULT"
   [ "$count" -eq 0 ] && [ "$state" = running ]
 }
 
@@ -101,15 +104,13 @@ adb shell settings put secure location_providers_allowed +gps
 adb shell settings put system screen_off_timeout 1800000
 adb emu geo fix 55.2708 25.1972 > /dev/null
 
-[ "$USE_MAP" = true ] && python3 "$HERE/make_route.py" "$OUT/route.txt"
-
 {
   echo "### Waze on Android $(adb shell getprop ro.build.version.release | tr -d '\r')"
   echo
   echo "Processor types: $(adb shell getprop ro.product.cpu.abilist | tr -d '\r'). Screen: $SCREEN."
   echo
-  echo "| Build | State | Crashes | Start MB | Map MB | Drive MB | Background MB |"
-  echo "|---|---|---|---|---|---|---|"
+  echo "| Build | State | Crashes | Start MB | Map MB | Drive MB | Drive processor seconds | Background MB |"
+  echo "|---|---|---|---|---|---|---|---|"
 } > "$RESULT"
 
 shopt -s nullglob
