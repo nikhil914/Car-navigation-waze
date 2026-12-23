@@ -28,6 +28,12 @@ cpu_seconds() {
   adb shell "cat /proc/\$(pidof $PKG)/stat" | sed 's/.*) //' | awk '{print int(($12 + $13) / 100)}'
 }
 
+state_of() {
+  { adb shell settings get system user_rotation; adb shell settings get system accelerometer_rotation
+    adb shell dumpsys window | grep -iE "orientation|rotation|cur="
+    adb shell dumpsys activity activities | grep -iE "ResumedActivity|requestedOrientation|mLastReportedConfig|OverrideConfig"; } | cut -c1-260 > "$OUT/$1-window.txt"
+}
+
 rotate() { adb shell settings put system user_rotation "$1"; }
 
 memory_mb() {
@@ -72,16 +78,10 @@ test_build() {
     in_front || echo "Waze is not in front after signing in" >> "$RESULT.notes"
     shot "$name-2-map"
     map_mem=$(memory_mb "$name-map")
-    cpu=$(cpu_seconds)
-    python3 "$HERE/drive.py" "$HERE/route.txt" 150 &
-    local drive_pid=$!
-    for i in 1 2 3 4 5; do
-      sleep 28
-      shot "$name-3-drive-$i"
-    done
-    drive_mem=$(memory_mb "$name-drive")
-    wait $drive_pid
-    drive_cpu=$(($(cpu_seconds) - cpu))
+    state_of "$name-a"
+    rotate 0; sleep 5; rotate 1; sleep 8
+    state_of "$name-b"
+    shot "$name-4-again"
   fi
 
   adb shell input keyevent KEYCODE_HOME

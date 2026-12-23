@@ -31,7 +31,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        build: [original, patched]
+        include:
+          - {build: original, off: ""}
+          - {build: all, off: ""}
+          - {build: nolighter, off: '-d "Lighter Waze"'}
+          - {build: nolook, off: '-d "Hide map buttons" -d "Night colours"'}
+          - {build: nosize, off: '-d "Speedometer and speed limit" -d "Bigger alert pins"'}
+          - {build: noads, off: '-d "Remove ads" -d "Toll prices" -d "Lane guidance" -d "Shorter voice directions"'}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -76,7 +82,7 @@ jobs:
           curl -fsSL -o morphe.jar "https://github.com/MorpheApp/morphe-desktop/releases/download/v$MORPHE/morphe-desktop-$MORPHE-all.jar"
           echo "$MORPHE_SHA256  morphe.jar" | sha256sum -c -
           bundle=$(ls "$GITHUB_WORKSPACE"/patches/build/libs/patches-*.mpp)
-          java -jar morphe.jar patch -p "$bundle" --striplibs=armeabi-v7a -t tmp -o patched.apk waze.apkm
+          java -jar morphe.jar patch -p "$bundle" ${{ matrix.off }} --striplibs=armeabi-v7a -t tmp -o patched.apk waze.apkm
           unzip -q waze.apkm base.apk split_config.armeabi_v7a.apk
           mkdir apks
           mv base.apk apks/original-base.apk
@@ -120,7 +126,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH: test-results-${{ matrix.build }}
+          BRANCH: debug-${{ matrix.build }}
         run: |
           [ -f out/result.md ] || exit 0
           cd out
