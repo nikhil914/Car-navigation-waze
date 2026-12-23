@@ -38,6 +38,6 @@ Lane guidance, tolls, average speed zones and cameras only show where Waze has t
 
 **Actions > Emulator test > Run workflow** builds the patches, patches Waze and compares it with the original on an
 Android 9 or 11 emulator. Waze is built for ARM, and those are the x86 images that can run it.
-The Waze bundle must be in a draft release, which only people with write access can see. Never publish that release.
+The Waze bundle is encrypted in the `test-input` branch, and the key is the `WAZE_FILE_KEY` secret.
 
 Licensed under GPLv3. Not affiliated with Waze. See [CREDITS.md](CREDITS.md).

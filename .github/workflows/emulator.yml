@@ -17,7 +17,7 @@ on:
         default: "1024x600"
 
 permissions:
-  contents: write # only a token with write access can read a draft release
+  contents: read
   packages: read
 
 concurrency:
@@ -33,19 +33,24 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Get Waze from the draft release
+      - uses: actions/checkout@v7
+        with:
+          ref: test-input
+          path: test-input
+          persist-credentials: false
+
+      - name: Decrypt the Waze bundle
         env:
-          GH_TOKEN: ${{ github.token }}
+          WAZE_FILE_KEY: ${{ secrets.WAZE_FILE_KEY }}
           WAZE_SHA256: 4fdaaee2216e8f9a741c277c7aeedefd7669ba3db29f088c0fe76139302d72e9
         run: |
-          mkdir -p "$RUNNER_TEMP/waze"
-          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" \
-            --jq '[.[] | select(.draft) | .assets[] | select(.name | test("[.](apkm|zip)$"))][0].id // empty')
-          if [ -z "$id" ]; then
-            echo "::error::No .apkm file in a draft release"
+          if [ -z "$WAZE_FILE_KEY" ]; then
+            echo "::error::The WAZE_FILE_KEY secret is missing"
             exit 1
           fi
-          gh api "repos/$GITHUB_REPOSITORY/releases/assets/$id" -H "Accept: application/octet-stream" > "$RUNNER_TEMP/waze/waze.apkm"
+          mkdir -p "$RUNNER_TEMP/waze"
+          cat test-input/part-* |
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:WAZE_FILE_KEY -out "$RUNNER_TEMP/waze/waze.apkm"
           echo "$WAZE_SHA256  $RUNNER_TEMP/waze/waze.apkm" | sha256sum -c -
 
       - uses: actions/setup-java@v6
