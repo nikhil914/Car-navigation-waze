@@ -28,7 +28,11 @@ cpu_seconds() {
   adb shell "cat /proc/\$(pidof $PKG)/stat" | sed 's/.*) //' | awk '{print int(($12 + $13) / 100)}'
 }
 
-rotate() { adb shell settings put system user_rotation "$1"; }
+# The screen is wider than it is high, so its own rotation is landscape.
+lock_landscape() {
+  adb shell settings put system accelerometer_rotation 0
+  adb shell settings put system user_rotation 0
+}
 
 memory_mb() {
   adb shell dumpsys meminfo $PKG | tr -d '\r' | tee "$OUT/$1-meminfo.txt" |
@@ -55,18 +59,25 @@ test_build() {
   adb logcat > "$LOGS/$name.txt" &
   local log_pid=$!
 
-  # The welcome screen is a portrait one. Waze can skip it when it starts in landscape.
-  rotate 0
+  lock_landscape
   adb shell am start -W -n $ACTIVITY | tee "$OUT/$name-start.txt"
   sleep 45
   shot "$name-1-start"
   start_mem=$(memory_mb "$name-start")
 
   if [ "$USE_MAP" = true ] && alive; then
-    python3 "$HERE/sign_in_as_guest.py" "$OUT/$name-screens.txt"
+    # Waze sometimes opens on an empty map instead of the welcome screen.
+    if ! python3 "$HERE/sign_in_as_guest.py" "$OUT/$name-screens.txt"; then
+      echo "No welcome screen on the first start" >> "$RESULT.notes"
+      adb shell am force-stop $PKG
+      adb shell am start -W -n $ACTIVITY
+      sleep 45
+      python3 "$HERE/sign_in_as_guest.py" "$OUT/$name-screens-2.txt" ||
+        echo "No welcome screen on the second start" >> "$RESULT.notes"
+    fi
     sleep 20
     adb shell am force-stop $PKG
-    rotate 1
+    lock_landscape
     adb shell am start -W -n $ACTIVITY
     sleep 45
     in_front || echo "Waze is not in front after signing in" >> "$RESULT.notes"
@@ -99,7 +110,6 @@ test_build() {
 
 adb wait-for-device
 adb shell wm density 160
-adb shell settings put system accelerometer_rotation 0
 adb shell settings put secure location_providers_allowed +gps
 adb shell settings put system screen_off_timeout 1800000
 adb emu geo fix 55.2708 25.1972 > /dev/null

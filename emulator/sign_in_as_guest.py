@@ -1,4 +1,4 @@
-"""Taps through Waze's first screens as a guest. Accepts Waze's terms."""
+"""Taps through Waze's first screens as a guest. Accepts Waze's terms. Fails if they did not show."""
 import re
 import subprocess
 import sys
@@ -35,6 +35,7 @@ def find(nodes):
 
 
 quiet = 0
+guest = False
 with open(sys.argv[1], "w") as log:
     for _ in range(15):
         nodes = screen()
@@ -44,6 +45,7 @@ with open(sys.argv[1], "w") as log:
         if match:
             quiet = 0
             label, (left, top, right, bottom) = match
+            guest = guest or label == "Continue as guest"
             log.write(f"  tapped {label}\n")
             adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
         else:
@@ -51,3 +53,5 @@ with open(sys.argv[1], "w") as log:
             if quiet == 4:
                 break
         time.sleep(5)
+
+sys.exit(0 if guest else 1)
