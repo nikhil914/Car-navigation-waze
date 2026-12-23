@@ -27,7 +27,11 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [original, patched]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -88,6 +92,7 @@ jobs:
       - name: Run on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
+          BUILD: ${{ matrix.build }}
           APKS: ${{ runner.temp }}/waze/apks
           USE_MAP: ${{ inputs.use_map }}
           SCREEN: ${{ inputs.screen }}
@@ -107,19 +112,20 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: emulator-test-android-${{ inputs.api }}
+          name: emulator-test-android-${{ inputs.api }}-${{ matrix.build }}
           path: out
           retention-days: 7
 
-      - name: Put the results in the test-results branch
+      - name: Put the results in a branch
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          BRANCH: test-results-${{ matrix.build }}
         run: |
           [ -f out/result.md ] || exit 0
           cd out
-          git init -q -b test-results
+          git init -q -b "$BRANCH"
           git add .
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -qm "Results of run $GITHUB_RUN_ID"
-          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" test-results
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "$BRANCH"

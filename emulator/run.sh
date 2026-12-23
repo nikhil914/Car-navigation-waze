@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the original and the patched Waze one after the other and compares them.
+# Tests one build of Waze: BUILD is original or patched.
 # Expects original*.apk and one patched*.apk in $APKS. Only crash lines of the log are kept in out/.
 set -uo pipefail
 
@@ -8,6 +8,7 @@ ACTIVITY=$PKG/.FreeMapAppActivity
 APKS=${APKS:-apks}
 LOGS=$(mktemp -d)
 HERE=$(dirname "$0")
+BUILD=${BUILD:-patched}
 USE_MAP=${USE_MAP:-false}
 SCREEN=${SCREEN:-1024x600}
 OUT=out
@@ -19,6 +20,10 @@ mkdir -p "$OUT"
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 
 alive() { [ -n "$(adb shell pidof $PKG | tr -d '\r')" ]; }
+
+in_front() { adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -q "$PKG/"; }
+
+rotate() { adb shell settings put system user_rotation "$1"; }
 
 memory_mb() {
   adb shell dumpsys meminfo $PKG | tr -d '\r' | tee "$OUT/$1-meminfo.txt" |
@@ -45,14 +50,23 @@ test_build() {
   adb logcat > "$LOGS/$name.txt" &
   local log_pid=$!
 
+  # The welcome screen is a portrait one. Waze can skip it when it starts in landscape.
+  rotate 0
   adb shell am start -W -n $ACTIVITY | tee "$OUT/$name-start.txt"
-  sleep 60
+  sleep 45
   shot "$name-1-start"
   start_mem=$(memory_mb "$name-start")
 
   if [ "$USE_MAP" = true ] && alive; then
     python3 "$HERE/sign_in_as_guest.py" "$OUT/$name-screens.txt"
+    rotate 1
     sleep 45
+    if ! in_front; then
+      echo "Waze left the screen after signing in" | tee -a "$RESULT.notes"
+      shot "$name-2-left"
+      adb shell am start -W -n $ACTIVITY
+      sleep 30
+    fi
     shot "$name-2-map"
     map_mem=$(memory_mb "$name-map")
     if [ -s "$OUT/route.txt" ]; then
@@ -74,7 +88,7 @@ test_build() {
   kill $log_pid 2> /dev/null
   wait $log_pid 2> /dev/null
 
-  grep -E " (AndroidRuntime|DEBUG|libc) *:| ANR in |tombstoned" "$LOGS/$name.txt" > "$OUT/$name-crashes.txt"
+  grep -E " (E AndroidRuntime|F DEBUG|F libc) *:| ANR in |tombstoned|lowmemorykiller|ActivityManager: .*$PKG" "$LOGS/$name.txt" > "$OUT/$name-crashes.txt"
   count=$(crashes "$LOGS/$name.txt")
   echo "| $name | $state | $count | ${start_mem:--} | $map_mem | $drive_mem | ${back_mem:--} |" >> "$RESULT"
   [ "$count" -eq 0 ] && [ "$state" = running ]
@@ -82,9 +96,7 @@ test_build() {
 
 adb wait-for-device
 adb shell wm density 160
-# The emulator treats its screen as a portrait one, so turn it to landscape. Waze turns its welcome screen back.
 adb shell settings put system accelerometer_rotation 0
-adb shell settings put system user_rotation 1
 adb shell settings put secure location_providers_allowed +gps
 adb shell settings put system screen_off_timeout 1800000
 adb emu geo fix 55.2708 25.1972 > /dev/null
@@ -108,8 +120,12 @@ if [ ${#patched[@]} -ne 1 ]; then
   exit 1
 fi
 
-[ ${#original[@]} -gt 0 ] && { test_build original "${original[@]}" || echo "The original build failed too"; }
-test_build patched "${patched[@]}" || FAILED=1
+if [ "$BUILD" = original ]; then
+  test_build original "${original[@]}" || FAILED=1
+else
+  test_build patched "${patched[@]}" || FAILED=1
+fi
 
+[ -f "$RESULT.notes" ] && { echo; cat "$RESULT.notes"; } >> "$RESULT"
 cat "$RESULT"
 exit $FAILED
