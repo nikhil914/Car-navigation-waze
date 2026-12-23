@@ -1,0 +1,29 @@
+1
+0
+    mLidState=LID_OPEN mLidOpenRotation=-1
+    mSupportAutoRotation=true mOrientationSensorEnabled=true
+    mEnableCarDockHomeCapture=true mCarDockRotation=-1 mDeskDockRotation=-1
+    mUserRotationMode=USER_ROTATION_LOCKED mUserRotation=ROTATION_90 mAllowAllRotations=true
+    mCurrentAppOrientation=SCREEN_ORIENTATION_USER
+    mLandscapeRotation=ROTATION_0 mSeascapeRotation=ROTATION_180
+    mPortraitRotation=ROTATION_270 mUpsideDownRotation=ROTATION_90
+    mDemoHdmiRotation=ROTATION_0 mDemoHdmiRotationLock=false
+    mUndockedHdmiRotation=-1
+    WindowOrientationListener
+      mCurrentRotation=ROTATION_90
+        mProposedRotation=0
+        mPredictedRotation=0
+    mBulkUpdateParams=0x8 ORIENTATION_CHANGE_COMPLETE
+    init=1024x600 160dpi cur=600x1024 app=600x1024 rng=600x576-1024x1000
+             mFillsParent=true mOrientation=2
+             mFillsParent=true mOrientation=-1
+   mDisplayInfo=DisplayInfo{"Built-in Screen", uniqueId "local:0", app 600 x 1024, real 600 x 1024, largest app 1024 x 1000, smallest app 600 x 576, mode 1, defaultMode 1, modes [{id=1, width=1024, height=600, fps=60.000004}], colorMode -1, supportedColorModes
+    mOrientationChanging=false configOrientationChanging=true mAppFreezing=false mReportOrientationChanged=true
+    mOrientationChanging=false configOrientationChanging=true mAppFreezing=false mReportOrientationChanged=true
+          mLastReportedConfigurations:
+           mOverrideConfig={1.0 310mcc260mnc [en_US] ldltr sw600dp w600dp h1000dp 160dpi lrg long port finger -keyb/v/h tball/v winConfig={ mBounds=Rect(0, 0 - 600, 1024) mAppBounds=Rect(0, 0 - 600, 1024) mWindowingMode=fullscreen mActivityType=standard} s.8}
+    mResumedActivity: ActivityRecord{d9eb978 u0 com.waze/.MainActivity t7}
+          mLastReportedConfigurations:
+           mOverrideConfig={1.0 310mcc260mnc [en_US] ldltr sw600dp w600dp h1000dp 160dpi lrg long port finger -keyb/v/h tball/v winConfig={ mBounds=Rect(0, 0 - 600, 1024) mAppBounds=Rect(0, 0 - 600, 1024) mWindowingMode=fullscreen mActivityType=home} s.8}
+          OverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mWindowingMode=undefined mActivi
+  ResumedActivity: ActivityRecord{d9eb978 u0 com.waze/.MainActivity t7}
