@@ -1,0 +1,25 @@
+12-23 20:52:29.625  1979  3181 I ActivityManager: START u0 {flg=0x10000000 cmp=com.waze/.FreeMapAppActivity} from uid 2000
+12-23 20:52:29.699  1979  1996 I ActivityManager: Start proc 4785:com.waze/u0a85 for activity com.waze/.FreeMapAppActivity
+12-23 20:52:31.093  1979  1996 I ActivityManager: Start proc 4930:com.android.chrome:sandboxed_process0/u0i0 for webview_service com.waze/org.chromium.content.app.SandboxedProcessService0
+12-23 20:52:31.498  1979  2002 I ActivityManager: Displayed com.waze/.FreeMapAppActivity: +1s832ms
+12-23 20:52:32.410  1979  3104 I ActivityManager: START u0 {cmp=com.waze/.MainActivity (has extras)} from uid 10085
+12-23 20:52:32.564  1979  4899 I ActivityManager: Displayed com.waze/.MainActivity: +84ms
+12-23 20:52:32.564  1979  4899 I ActivityManager: Fully drawn com.waze/.MainActivity: +84ms
+12-23 20:52:35.591  1979  3181 I ActivityManager: START u0 {flg=0x20000000 cmp=com.waze/.uid.activities.UidFragmentActivity (has extras)} from uid 10085
+12-23 20:52:37.331  1979  2002 I ActivityManager: Displayed com.waze/.uid.activities.UidFragmentActivity: +1s666ms
+12-23 20:53:19.155  1979  2063 W ActivityManager: Duplicate finish request for ActivityRecord{c94bd64 u0 com.waze/.uid.activities.UidFragmentActivity t6 f}
+12-23 20:53:19.172  1979  2063 W ActivityManager: Duplicate finish request for ActivityRecord{c94bd64 u0 com.waze/.uid.activities.UidFragmentActivity t6 f}
+12-23 20:53:21.906  1979  2992 I ActivityManager: START u0 {flg=0x20000000 cmp=com.waze/.uid.activities.UidFragmentActivity (has extras)} from uid 10085
+12-23 20:53:22.275  1979  2002 I ActivityManager: Displayed com.waze/.uid.activities.UidFragmentActivity: +277ms
+12-23 20:54:10.474  1979  3182 I ActivityManager: Force stopping com.waze appid=10085 user=0: from pid 5665
+12-23 20:54:10.474  1979  3182 I ActivityManager: Killing 4785:com.waze/u0a85 (adj 0): stop com.waze
+12-23 20:54:10.483  1979  3182 W ActivityManager: Scheduling restart of crashed service com.waze/.WazeAppService in 1000ms
+12-23 20:54:10.484  1979  3182 W ActivityManager: Force removing ActivityRecord{dded013 u0 com.waze/.MainActivity t6}: app died, no saved state
+12-23 20:54:10.500  1979  3182 I ActivityManager:   Force stopping service ServiceRecord{92f084d u0 com.waze/.WazeAppService}
+12-23 20:54:10.632  1979  3181 I ActivityManager: START u0 {flg=0x10000000 cmp=com.waze/.FreeMapAppActivity} from uid 2000
+12-23 20:54:10.668  1979  1996 I ActivityManager: Start proc 5678:com.waze/u0a85 for activity com.waze/.FreeMapAppActivity
+12-23 20:54:11.471  1979  1996 I ActivityManager: Start proc 5776:com.android.chrome:sandboxed_process0/u0i1 for webview_service com.waze/org.chromium.content.app.SandboxedProcessService0
+12-23 20:54:11.738  1979  2002 I ActivityManager: Displayed com.waze/.FreeMapAppActivity: +1s79ms
+12-23 20:54:13.011  1979  2478 I ActivityManager: START u0 {cmp=com.waze/.MainActivity (has extras)} from uid 10085
+12-23 20:54:13.069  1979  1991 I ActivityManager: Displayed com.waze/.MainActivity: +52ms
+12-23 20:54:13.069  1979  1991 I ActivityManager: Fully drawn com.waze/.MainActivity: +52ms
