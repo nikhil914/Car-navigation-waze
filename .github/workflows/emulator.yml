@@ -17,7 +17,7 @@ on:
         default: "1024x600"
 
 permissions:
-  contents: read
+  contents: write # for the results branch
   packages: read
 
 concurrency:
@@ -110,3 +110,16 @@ jobs:
           name: emulator-test-android-${{ inputs.api }}
           path: out
           retention-days: 7
+
+      - name: Put the results in the test-results branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f out/result.md ] || exit 0
+          cd out
+          git init -q -b test-results
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Results of run $GITHUB_RUN_ID"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" test-results
