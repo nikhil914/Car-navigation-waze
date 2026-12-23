@@ -1,0 +1,9 @@
+Save time with instant route changes | Get started | Log in | By continuing you agree to Waze's
+Terms of Service and Privacy Policy
+  tapped Get started
+Create your Waze account | Sign up with Google | Sign up with email | OR | Continue as guest
+  tapped Continue as guest
+km/h | 0 | 22201 Wazers | around you | WAZE_BOTTOM_SHEET_HANDLE | START_STATE_SCROLLABLE_CONTENT | START_STATE_SEARCH_FIELD | Where to? | HAMBURGER_BUTTON
+km/h | 0 | 921 Reports | around you | WAZE_BOTTOM_SHEET_HANDLE | START_STATE_SCROLLABLE_CONTENT | START_STATE_SEARCH_FIELD | Where to? | HAMBURGER_BUTTON
+km/h | 0 | 921 Reports | around you | WAZE_BOTTOM_SHEET_HANDLE | START_STATE_SCROLLABLE_CONTENT | START_STATE_SEARCH_FIELD | Where to? | HAMBURGER_BUTTON
+km/h | 0 | 921 Reports | around you | WAZE_BOTTOM_SHEET_HANDLE | START_STATE_SCROLLABLE_CONTENT | START_STATE_SEARCH_FIELD | Where to? | HAMBURGER_BUTTON

@@ -1,0 +1,71 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 232349 Realtime: 232349
+
+** MEMINFO in pid 5695 [com.waze] **
+                   Pss  Private  Private  SwapPss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap    85688    85644        0        0   139520   100745    38774
+  Dalvik Heap    15903    15864        0        0    18945    12801     6144
+ Dalvik Other     9664     9664        0        0                           
+        Stack      608      608        0        0                           
+       Ashmem      130      128        0        0                           
+    Other dev       52        0       52        0                           
+     .so mmap    43427     1680    39056        0                           
+    .jar mmap        6        0        4        0                           
+    .apk mmap    27340      100    24196        0                           
+    .ttf mmap      148        0      144        0                           
+    .dex mmap    55718       12    52828        0                           
+    .oat mmap     1454        0       64        0                           
+    .art mmap     3727     3152      156        0                           
+   Other mmap     2260       24     1748        0                           
+      Unknown   150130   150128        0        0                           
+        TOTAL   396255   267004   118248        0   158465   113546    44918
+ 
+ App Summary
+                       Pss(KB)
+                        ------
+           Java Heap:    19172
+         Native Heap:    85644
+                Code:   118084
+               Stack:      608
+            Graphics:        0
+       Private Other:   161744
+              System:    11003
+ 
+               TOTAL:   396255       TOTAL SWAP PSS:        0
+ 
+ Objects
+               Views:      208         ViewRootImpl:        1
+         AppContexts:        6           Activities:        1
+              Assets:       11        AssetManagers:        0
+       Local Binders:       60        Proxy Binders:       39
+       Parcel memory:       36         Parcel count:      159
+    Death Recipients:        2      OpenSSL Sockets:       19
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:     1492
+  PAGECACHE_OVERFLOW:      364          MALLOC_SIZE:      117
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b)          cache  Dbname
+         4       48             44         3/21/4  /data/user/0/com.waze/databases/google_analytics.db
+         4      164             84    1361/591/10  /data/user/0/com.waze/databases/exoplayer_internal.db
+         4       56             33         1/24/2  /data/user/0/com.waze/databases/com.google.android.datatransport.events
+         4      164             94      3873/33/8  /data/user/0/com.waze/databases/exoplayer_internal.db
+         4      104             19         8/78/1  /data/user/0/com.waze/no_backup/androidx.work.workdb
+         4        8                         0/0/0    (attached) temp
+         4      104             18         2/18/1  /data/user/0/com.waze/no_backup/androidx.work.workdb (3)
+         4       24             39         2/31/4  /data/user/0/com.waze/databases/stats_db
+         4        8                         0/0/0    (attached) temp
+         4       24             48        19/19/4  /data/user/0/com.waze/databases/stats_db (2)
+ 
+ Asset Allocations
+    : 158K
+    : 158K
+    : 159K
+    : 159K
+    : 159K
+    : 159K
+    : 159K
