@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        build: [original, patched]
+        build: [original, patched, separate]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -69,6 +69,7 @@ jobs:
 
       - name: Patch Waze
         env:
+          BUILD: ${{ matrix.build }}
           MORPHE: "2.8.0"
           MORPHE_SHA256: 75553a93e8fe8e12032a0e0ce1129191a8acd6e8198362e43dc2611214e5ead0
         run: |
@@ -76,7 +77,9 @@ jobs:
           curl -fsSL -o morphe.jar "https://github.com/MorpheApp/morphe-desktop/releases/download/v$MORPHE/morphe-desktop-$MORPHE-all.jar"
           echo "$MORPHE_SHA256  morphe.jar" | sha256sum -c -
           bundle=$(ls "$GITHUB_WORKSPACE"/patches/build/libs/patches-*.mpp)
-          java -jar morphe.jar patch -p "$bundle" --striplibs=armeabi-v7a -t tmp -o patched.apk waze.apkm
+          options=()
+          if [ "$BUILD" = separate ]; then options=(-e "Separate app"); fi
+          java -jar morphe.jar patch -p "$bundle" "${options[@]}" --striplibs=armeabi-v7a -t tmp -o patched.apk waze.apkm
           unzip -q waze.apkm base.apk split_config.armeabi_v7a.apk
           mkdir apks
           mv base.apk apks/original-base.apk

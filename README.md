@@ -18,6 +18,7 @@ Morphe patches for Waze 5.9.5.3, which still runs on Android 8 and 9. Other vers
 | Night map colours | No | Black, or black with bright roads |
 | Background time | No | Minutes |
 | Name and icon | No | Name, icon background, own picture |
+| Separate app | No | Package name, name. Installs next to the original Waze |
 
 Lane guidance, tolls, average speed zones and cameras only show where Waze has the data.
 
@@ -26,7 +27,7 @@ Lane guidance, tolls, average speed zones and cameras only show where Waze has t
 1. Get the Waze 5.9.5.3 bundle (`.apkm`).
 2. Add the `.mpp` file as a local source in Morphe Manager 2.11.0 or newer, or use Morphe Desktop:
 
-   `java -jar morphe-desktop.jar patch -p patches-0.2.0.mpp --striplibs=armeabi-v7a waze.apkm`
+   `java -jar morphe-desktop.jar patch -p patches-0.3.0.mpp --striplibs=armeabi-v7a waze.apkm`
 
 3. Uninstall the original Waze, then install the patched one. The signature is different, so it cannot update over it.
 

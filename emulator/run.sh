@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Tests one build of Waze: BUILD is original or patched.
+# Tests one build of Waze: BUILD is original, patched, or separate, which installs next to the original.
 # Expects original*.apk and one patched*.apk in $APKS. Only crash lines of the log are kept in out/.
 set -uo pipefail
 
-PKG=com.waze
-ACTIVITY=$PKG/.FreeMapAppActivity
 APKS=${APKS:-apks}
 LOGS=$(mktemp -d)
 HERE=$(dirname "$0")
 BUILD=${BUILD:-patched}
+PKG=com.waze
+[ "$BUILD" = separate ] && PKG=io.github.nikhil914.waze
+ACTIVITY=$PKG/com.waze.FreeMapAppActivity
 USE_MAP=${USE_MAP:-false}
 SCREEN=${SCREEN:-1024x600}
 OUT=out
@@ -42,7 +43,7 @@ memory_mb() {
 
 # Counts Java and native crashes of Waze, and "not responding" events.
 crashes() {
-  grep -cE "Process: $PKG|ANR in $PKG|Fatal signal .*\(($PKG|com\.waze)" "$1" || true
+  grep -cE "Process: $PKG|ANR in $PKG|Fatal signal .*\($PKG" "$1" || true
 }
 
 test_build() {
@@ -133,6 +134,16 @@ fi
 
 if [ "$BUILD" = original ]; then
   test_build original "${original[@]}" || FAILED=1
+elif [ "$BUILD" = separate ]; then
+  adb install-multiple -g "${original[@]}"
+  adb shell am start -W -n com.waze/.FreeMapAppActivity
+  sleep 30
+  test_build separate "${patched[@]}" || FAILED=1
+  adb shell pm list packages | grep waze | tee "$OUT/installed.txt"
+  adb shell monkey -p com.waze -c android.intent.category.LAUNCHER 1 > /dev/null
+  sleep 20
+  shot original-beside-separate
+  [ "$(wc -l < "$OUT/installed.txt")" -eq 2 ] || FAILED=1
 else
   test_build patched "${patched[@]}" || FAILED=1
 fi
