@@ -1,0 +1,22 @@
+12-24 04:40:40.360  2000  2578 I ActivityManager: START u0 {flg=0x10000000 cmp=io.github.nikhil914.waze/com.waze.FreeMapAppActivity} from uid 2000
+12-24 04:40:40.430  2000  2017 I ActivityManager: Start proc 5708:io.github.nikhil914.waze/u0a86 for activity io.github.nikhil914.waze/com.waze.FreeMapAppActivity
+12-24 04:40:42.156  2000  2017 I ActivityManager: Start proc 5806:com.android.chrome:sandboxed_process0/u0i1 for webview_service io.github.nikhil914.waze/org.chromium.content.app.SandboxedProcessService0
+12-24 04:40:42.709  2000  2023 I ActivityManager: Displayed io.github.nikhil914.waze/com.waze.FreeMapAppActivity: +2s305ms
+12-24 04:40:43.942  2000  2011 I ActivityManager: START u0 {cmp=io.github.nikhil914.waze/com.waze.MainActivity (has extras)} from uid 10086
+12-24 04:40:44.697  2000  3789 I ActivityManager: Displayed io.github.nikhil914.waze/com.waze.MainActivity: +632ms
+12-24 04:40:44.697  2000  3789 I ActivityManager: Fully drawn io.github.nikhil914.waze/com.waze.MainActivity: +632ms
+12-24 04:40:50.092  2000  2578 I ActivityManager: START u0 {flg=0x20000000 cmp=io.github.nikhil914.waze/com.waze.uid.activities.UidFragmentActivity (has extras)} from uid 10086
+12-24 04:40:51.908  2000  2023 I ActivityManager: Displayed io.github.nikhil914.waze/com.waze.uid.activities.UidFragmentActivity: +1s768ms
+12-24 04:41:31.528  2000  2960 W ActivityManager: Duplicate finish request for ActivityRecord{df4017a u0 io.github.nikhil914.waze/com.waze.uid.activities.UidFragmentActivity t7 f}
+12-24 04:41:31.530  2000  2960 W ActivityManager: Duplicate finish request for ActivityRecord{df4017a u0 io.github.nikhil914.waze/com.waze.uid.activities.UidFragmentActivity t7 f}
+12-24 04:41:34.172  2000  3179 I ActivityManager: START u0 {flg=0x20000000 cmp=io.github.nikhil914.waze/com.waze.uid.activities.UidFragmentActivity (has extras)} from uid 10086
+12-24 04:41:35.121  2000  2023 I ActivityManager: Displayed io.github.nikhil914.waze/com.waze.uid.activities.UidFragmentActivity: +820ms
+12-24 04:41:45.600  2000  2578 I ActivityManager: Process io.github.nikhil914.waze (pid 5708) has died: fore TOP 
+12-24 04:42:51.567  2000  2889 I ActivityManager: Force stopping io.github.nikhil914.waze appid=10086 user=0: from pid 6327
+12-24 04:42:51.862  2000  2889 I ActivityManager: START u0 {flg=0x10000000 cmp=io.github.nikhil914.waze/com.waze.FreeMapAppActivity} from uid 2000
+12-24 04:42:52.702  2000  2017 I ActivityManager: Start proc 6343:io.github.nikhil914.waze/u0a86 for activity io.github.nikhil914.waze/com.waze.FreeMapAppActivity
+12-24 04:42:55.162  2000  2017 I ActivityManager: Start proc 6441:com.android.chrome:sandboxed_process0/u0i2 for webview_service io.github.nikhil914.waze/org.chromium.content.app.SandboxedProcessService0
+12-24 04:42:55.645  2000  2023 I ActivityManager: Displayed io.github.nikhil914.waze/com.waze.FreeMapAppActivity: +3s249ms
+12-24 04:42:57.234  2000  2578 I ActivityManager: START u0 {cmp=io.github.nikhil914.waze/com.waze.MainActivity (has extras)} from uid 10086
+12-24 04:42:57.393  2000  2578 I ActivityManager: Displayed io.github.nikhil914.waze/com.waze.MainActivity: +142ms
+12-24 04:42:57.393  2000  2578 I ActivityManager: Fully drawn io.github.nikhil914.waze/com.waze.MainActivity: +142ms

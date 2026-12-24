@@ -1,0 +1,2 @@
+package:com.waze
+package:io.github.nikhil914.waze

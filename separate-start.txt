@@ -1,0 +1,7 @@
+Starting: Intent { cmp=io.github.nikhil914.waze/com.waze.FreeMapAppActivity }
+Status: ok
+Activity: io.github.nikhil914.waze/com.waze.FreeMapAppActivity
+ThisTime: 2305
+TotalTime: 2305
+WaitTime: 2349
+Complete
